@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ara's Ledger - Pengelola Pemasukan & Pengeluaran</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- App Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Decorative Background Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Notifikasi</span>
+    </div>
+
+    <!-- ================= AUTHENTICATION CONTAINER ================= -->
+    <div id="auth-container" class="auth-container">
+        <!-- Login Card -->
+        <div id="login-card" class="auth-card">
+            <div class="auth-header">
+                <div class="logo">
+                    <i data-lucide="wallet" class="logo-icon"></i>
+                    <span>Ara's Ledger</span>
+                </div>
+                <h2>Selamat Datang Kembali</h2>
+                <p>Silakan masuk untuk mengelola keuangan Anda</p>
+            </div>
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="login-username" placeholder="Masukkan username Anda" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Masuk</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Belum punya akun? <a href="#" id="to-register">Daftar Sekarang</a></p>
+            </div>
+        </div>
+
+        <!-- Register Card (Hidden by default) -->
+        <div id="register-card" class="auth-card hidden">
+            <div class="auth-header">
+                <div class="logo">
+                    <i data-lucide="wallet" class="logo-icon"></i>
+                    <span>Ara's Ledger</span>
+                </div>
+                <h2>Buat Akun Baru</h2>
+                <p>Mulai kelola keuangan Anda secara cerdas</p>
+            </div>
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="register-username" placeholder="Pilih username unik" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="register-email" placeholder="contoh@email.com" required autocomplete="email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="register-password" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Daftar Akun</span>
+                    <i data-lucide="user-plus"></i>
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Sudah punya akun? <a href="#" id="to-login">Masuk</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP CONTAINER ================= -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Header / Navbar -->
+        <header class="navbar">
+            <div class="navbar-brand">
+                <div class="logo">
+                    <i data-lucide="wallet" class="logo-icon"></i>
+                    <span>Ara's Ledger</span>
+                </div>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar" id="user-avatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="display-username">Nama Pengguna</span>
+                        <span class="user-role">Personal Account</span>
+                    </div>
+                </div>
+                <button id="btn-logout" class="btn btn-icon btn-logout" title="Keluar">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Layout -->
+        <main class="dashboard-content">
+            <!-- Summary Row -->
+            <section class="summary-cards">
+                <!-- Card 1: Balance -->
+                <div class="card card-summary card-balance">
+                    <div class="card-glow"></div>
+                    <div class="card-header-icon">
+                        <div class="icon-circle icon-circle-blue">
+                            <i data-lucide="scale"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Saldo Aktif</h3>
+                        <p class="amount balance-amount" id="total-balance">Rp 0</p>
+                        <span class="trend" id="balance-status">
+                            <i data-lucide="trending-up"></i>
+                            <span>Stabil</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Income -->
+                <div class="card card-summary card-income">
+                    <div class="card-glow"></div>
+                    <div class="card-header-icon">
+                        <div class="icon-circle icon-circle-green">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Total Pemasukan</h3>
+                        <p class="amount income-amount" id="total-income">Rp 0</p>
+                        <span class="trend text-success">
+                            <i data-lucide="arrow-up-right"></i>
+                            <span>Uang Masuk</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Expense -->
+                <div class="card card-summary card-expense">
+                    <div class="card-glow"></div>
+                    <div class="card-header-icon">
+                        <div class="icon-circle icon-circle-red">
+                            <i data-lucide="trending-down"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3>Total Pengeluaran</h3>
+                        <p class="amount expense-amount" id="total-expense">Rp 0</p>
+                        <span class="trend text-danger">
+                            <i data-lucide="arrow-down-left"></i>
+                            <span>Uang Keluar</span>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Interactive Area -->
+            <div class="dashboard-grid">
+                <!-- Left Grid: Inputs & Analysis -->
+                <div class="grid-left">
+                    <!-- Form Card -->
+                    <div class="card card-form">
+                        <div class="card-title">
+                            <i data-lucide="plus-circle" class="title-icon"></i>
+                            <h3>Tambah Transaksi Baru</h3>
+                        </div>
+                        <form id="transaction-form">
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>Jenis Transaksi</label>
+                                    <div class="radio-toggle">
+                                        <input type="radio" id="type-income" name="tx-type" value="income" checked>
+                                        <label for="type-income" class="toggle-label toggle-income">
+                                            <i data-lucide="plus"></i> Pemasukan
+                                        </label>
+                                        
+                                        <input type="radio" id="type-expense" name="tx-type" value="expense">
+                                        <label for="type-expense" class="toggle-label toggle-expense">
+                                            <i data-lucide="minus"></i> Pengeluaran
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tx-amount">Jumlah (Rupiah)</label>
+                                    <div class="input-wrapper">
+                                        <span class="input-prefix">Rp</span>
+                                        <input type="number" id="tx-amount" placeholder="0" min="1" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="tx-category">Kategori</label>
+                                    <div class="input-wrapper">
+                                        <i data-lucide="tag" class="input-icon"></i>
+                                        <select id="tx-category" required>
+                                            <!-- Dynamic Categories based on Type will be loaded by JS -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tx-date">Tanggal</label>
+                                    <div class="input-wrapper">
+                                        <i data-lucide="calendar" class="input-icon"></i>
+                                        <input type="date" id="tx-date" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tx-desc">Keterangan / Catatan</label>
+                                <div class="input-wrapper">
+                                    <i data-lucide="file-text" class="input-icon"></i>
+                                    <input type="text" id="tx-desc" placeholder="Contoh: Gaji Bulanan, Beli Makan Siang, dll." required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-block" id="btn-submit-tx">
+                                <i data-lucide="save"></i>
+                                <span>Simpan Transaksi</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Charts Card -->
+                    <div class="card card-charts">
+                        <div class="card-title">
+                            <i data-lucide="pie-chart" class="title-icon"></i>
+                            <h3>Analisis Keuangan</h3>
+                        </div>
+                        <div class="charts-container">
+                            <div class="chart-wrapper">
+                                <canvas id="chart-comparison"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Grid: Transactions History -->
+                <div class="grid-right">
+                    <div class="card card-history">
+                        <div class="history-header">
+                            <div class="card-title">
+                                <i data-lucide="list" class="title-icon"></i>
+                                <h3>Riwayat Transaksi</h3>
+                            </div>
+                            <div class="search-filter-controls">
+                                <div class="search-box">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="search-tx" placeholder="Cari keterangan...">
+                                </div>
+                                <div class="filter-box">
+                                    <select id="filter-type">
+                                        <option value="all">Semua Transaksi</option>
+                                        <option value="income">Pemasukan Saja</option>
+                                        <option value="expense">Pengeluaran Saja</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Transactions List Container -->
+                        <div class="transactions-list" id="transactions-list">
+                            <!-- Transactions will be generated by JS -->
+                            <div class="empty-state">
+                                <i data-lucide="inbox"></i>
+                                <p>Belum ada transaksi tercatat. Mulai dengan menambahkan di formulir samping!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- App Scripts -->
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide Icons after the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
